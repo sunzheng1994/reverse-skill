@@ -15,7 +15,15 @@ export PATH="$HOME/.local/bin:$PATH"
 git submodule update --init --recursive || true
 
 # 3. Bootstrap core CLI tools via reverse-skill manifest
-bash skills/scripts/bootstrap-reverse.sh jadx apktool frida r2 || true
+bash skills/scripts/bootstrap-reverse.sh jadx apktool r2 || true
+
+# 3b. frida-tools via pipx. The distro pipx is older than the manifest pin, so
+# the manifest bootstrap's pip-based pipx upgrade fails under PEP 668. Install
+# the manifest-pinned frida-tools directly with the pipx that ships in the image.
+FRIDA_PKG="$(jq -r '.capabilities[] | select(.name=="frida").pipPackage' skills/scripts/bootstrap-manifest.json)"
+if [ -n "$FRIDA_PKG" ] && [ "$FRIDA_PKG" != "null" ]; then
+  pipx install "$FRIDA_PKG" || pipx upgrade "${FRIDA_PKG%%==*}" || true
+fi
 
 # 4. Generate machine-local tool index (README_AI section 0 requirement)
 bash skills/scripts/refresh-tool-index.sh
