@@ -1,0 +1,5 @@
+{
+  "name": "reverse-skill",
+  "install": "bash .cursor/cloud-install.sh",
+  "start": "true"
+}
